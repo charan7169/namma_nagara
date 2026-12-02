@@ -1,0 +1,287 @@
+{
+  "entities": {
+    "DemoStaffCredential": {
+      "title": "DemoStaffCredential",
+      "description": "Demo staff credential and profile record for Collector and Zonal Office roles stored per authenticated Firebase user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this demo workspace."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Demo staff login email."
+        },
+        "accessCode": {
+          "type": "string",
+          "description": "Demo staff login access code / password stored for demo credential verification."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Staff member display name."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["driver", "manager", "operator", "verifier"],
+          "description": "Strict backend role identifier mapped to Collector or Zonal Office workspace."
+        },
+        "zoneCode": {
+          "type": "string",
+          "description": "Bengaluru zone code."
+        },
+        "zonalOfficeName": {
+          "type": "string",
+          "description": "Assigned zonal office name."
+        },
+        "unitCode": {
+          "type": "string",
+          "description": "Collector unit code if role is driver."
+        },
+        "vehicleReg": {
+          "type": "string",
+          "description": "Assigned waste collection vehicle registration number."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "email",
+        "accessCode",
+        "displayName",
+        "role",
+        "zoneCode",
+        "zonalOfficeName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DemoCollectorTask": {
+      "title": "DemoCollectorTask",
+      "description": "Interactive demo waste collection task stored in Firestore for the Collector workspace.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this demo workspace."
+        },
+        "complaintNumber": {
+          "type": "string",
+          "description": "Municipal complaint reference code."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["high", "medium", "low"]
+        },
+        "wasteCategory": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["assigned", "en_route", "arrived", "cleaning", "completed"]
+        },
+        "latitude": {
+          "type": "number"
+        },
+        "longitude": {
+          "type": "number"
+        },
+        "citizenName": {
+          "type": "string"
+        },
+        "collectionAreaName": {
+          "type": "string"
+        },
+        "completionNotes": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "complaintNumber",
+        "priority",
+        "wasteCategory",
+        "address",
+        "description",
+        "status",
+        "latitude",
+        "longitude",
+        "citizenName",
+        "collectionAreaName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DemoZonalCase": {
+      "title": "DemoZonalCase",
+      "description": "Interactive demo civic complaint and dispute case stored in Firestore for the Zonal Office workspace.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this demo workspace."
+        },
+        "complaintNumber": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "assigned",
+            "in_progress",
+            "awaiting_verification",
+            "disputed",
+            "verified",
+            "reopened",
+            "closed"
+          ]
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["high", "medium", "low"]
+        },
+        "wasteCategory": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        },
+        "citizenName": {
+          "type": "string"
+        },
+        "collectionAreaId": {
+          "type": "string"
+        },
+        "collectionAreaName": {
+          "type": "string"
+        },
+        "assignedUnitName": {
+          "type": "string"
+        },
+        "disputeReason": {
+          "type": "string"
+        },
+        "officerNotes": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "complaintNumber",
+        "status",
+        "priority",
+        "wasteCategory",
+        "address",
+        "citizenName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DemoZonalUnit": {
+      "title": "DemoZonalUnit",
+      "description": "Demo collector fleet unit managed by the Zonal Office in Firestore.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID owning this demo workspace."
+        },
+        "unitCode": {
+          "type": "string"
+        },
+        "unitName": {
+          "type": "string"
+        },
+        "driverName": {
+          "type": "string"
+        },
+        "dutyStatus": {
+          "type": "string",
+          "enum": ["off_duty", "on_duty", "busy"]
+        },
+        "vehicleReg": {
+          "type": "string"
+        },
+        "activeTaskCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "unitCode",
+        "unitName",
+        "driverName",
+        "dutyStatus",
+        "vehicleReg",
+        "activeTaskCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/demo_accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/DemoStaffCredential" },
+      "description": "User-scoped Collector and Zonal Office demo credential records."
+    },
+    "/users/{userId}/demo_collector_tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/DemoCollectorTask" },
+      "description": "User-scoped demo waste collection tasks for Collector mode."
+    },
+    "/users/{userId}/demo_zonal_cases/{caseId}": {
+      "schema": { "$ref": "#/entities/DemoZonalCase" },
+      "description": "User-scoped demo complaints and disputes for Zonal Office mode."
+    },
+    "/users/{userId}/demo_zonal_units/{unitId}": {
+      "schema": { "$ref": "#/entities/DemoZonalUnit" },
+      "description": "User-scoped demo fleet units for Zonal Office and Collector duty state."
+    }
+  }
+}

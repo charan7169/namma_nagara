@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Namma Nagara</string>
+    <string name="app_tagline_kn">ನಮ್ಮ ನಗರ, ನಮ್ಮ ಜವಾಬ್ದಾರಿ</string>
+    <string name="app_tagline_en">Our City, Our Responsibility</string>
+    <string name="app_city_subtitle">Bengaluru Smart Waste &amp; Civic Resolution</string>
+    <string name="action_sign_in">Sign In</string>
+    <string name="action_sign_up">Create Citizen Account</string>
+    <string name="action_google_sign_in">Continue with Google</string>
+    <string name="action_log_out">Log Out</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_open_google_maps">Open in Google Maps</string>
+    <string name="server_config_title">Backend Server Settings</string>
+    <string name="duty_channel_name">Active Duty GPS Tracking</string>
+    <string name="duty_channel_desc">Shows live status while waste collector duty is active</string>
+    <string name="dispatch_channel_name">Collector Task Dispatch</string>
+    <string name="dispatch_channel_desc">Real-time alerts when garbage collection tasks are assigned</string>
+</resources>

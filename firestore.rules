@@ -1,0 +1,221 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidDemoStaffCredential(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.email is string && data.email.size() >= 5 && data.email.size() <= 120 &&
+             data.accessCode is string && data.accessCode.size() >= 6 && data.accessCode.size() <= 64 &&
+             data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80 &&
+             data.role is string && data.role in ['driver', 'manager', 'operator', 'verifier'] &&
+             data.zoneCode is string && data.zoneCode.size() >= 2 && data.zoneCode.size() <= 32 &&
+             data.zonalOfficeName is string && data.zonalOfficeName.size() >= 2 && data.zonalOfficeName.size() <= 100 &&
+             (!('unitCode' in data) || (data.unitCode is string && data.unitCode.size() <= 32)) &&
+             (!('vehicleReg' in data) || (data.vehicleReg is string && data.vehicleReg.size() <= 32)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDemoCollectorTask(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.complaintNumber is string && data.complaintNumber.size() >= 3 && data.complaintNumber.size() <= 32 &&
+             data.priority is string && data.priority in ['high', 'medium', 'low'] &&
+             data.wasteCategory is string && data.wasteCategory.size() >= 2 && data.wasteCategory.size() <= 40 &&
+             data.address is string && data.address.size() >= 3 && data.address.size() <= 200 &&
+             data.description is string && data.description.size() >= 3 && data.description.size() <= 400 &&
+             data.status is string && data.status in ['assigned', 'en_route', 'arrived', 'cleaning', 'completed'] &&
+             data.latitude is number && data.latitude >= -90.0 && data.latitude <= 90.0 &&
+             data.longitude is number && data.longitude >= -180.0 && data.longitude <= 180.0 &&
+             data.citizenName is string && data.citizenName.size() >= 2 && data.citizenName.size() <= 80 &&
+             data.collectionAreaName is string && data.collectionAreaName.size() >= 2 && data.collectionAreaName.size() <= 100 &&
+             (!('completionNotes' in data) || (data.completionNotes is string && data.completionNotes.size() <= 400)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDemoZonalCase(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.complaintNumber is string && data.complaintNumber.size() >= 3 && data.complaintNumber.size() <= 32 &&
+             data.status is string && data.status in ['pending', 'assigned', 'in_progress', 'awaiting_verification', 'disputed', 'verified', 'reopened', 'closed'] &&
+             data.priority is string && data.priority in ['high', 'medium', 'low'] &&
+             data.wasteCategory is string && data.wasteCategory.size() >= 2 && data.wasteCategory.size() <= 40 &&
+             data.address is string && data.address.size() >= 3 && data.address.size() <= 200 &&
+             data.citizenName is string && data.citizenName.size() >= 2 && data.citizenName.size() <= 80 &&
+             (!('collectionAreaId' in data) || (data.collectionAreaId is string && data.collectionAreaId.size() <= 64)) &&
+             (!('collectionAreaName' in data) || (data.collectionAreaName is string && data.collectionAreaName.size() <= 100)) &&
+             (!('assignedUnitName' in data) || (data.assignedUnitName is string && data.assignedUnitName.size() <= 100)) &&
+             (!('disputeReason' in data) || (data.disputeReason is string && data.disputeReason.size() <= 400)) &&
+             (!('officerNotes' in data) || (data.officerNotes is string && data.officerNotes.size() <= 400)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDemoZonalUnit(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.unitCode is string && data.unitCode.size() >= 2 && data.unitCode.size() <= 32 &&
+             data.unitName is string && data.unitName.size() >= 2 && data.unitName.size() <= 80 &&
+             data.driverName is string && data.driverName.size() >= 2 && data.driverName.size() <= 80 &&
+             data.dutyStatus is string && data.dutyStatus in ['off_duty', 'on_duty', 'busy'] &&
+             data.vehicleReg is string && data.vehicleReg.size() >= 2 && data.vehicleReg.size() <= 32 &&
+             data.activeTaskCount is int && data.activeTaskCount >= 0 && data.activeTaskCount <= 500 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get, list: if false;
+
+      match /demo_accounts/{accountId} {
+        allow get: if isOwner(userId) && isValidId(accountId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(accountId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'email', 'accessCode', 'displayName', 'role',
+                           'zoneCode', 'zonalOfficeName', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'email', 'accessCode', 'displayName', 'role',
+                           'zoneCode', 'zonalOfficeName', 'unitCode', 'vehicleReg',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidDemoStaffCredential(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(accountId) &&
+                         isValidDemoStaffCredential(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().role == existing().role &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'displayName', 'accessCode', 'zoneCode', 'zonalOfficeName',
+                           'unitCode', 'vehicleReg', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(accountId);
+      }
+
+      match /demo_collector_tasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(taskId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'complaintNumber', 'priority', 'wasteCategory',
+                           'address', 'description', 'status', 'latitude', 'longitude',
+                           'citizenName', 'collectionAreaName', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'complaintNumber', 'priority', 'wasteCategory',
+                           'address', 'description', 'status', 'latitude', 'longitude',
+                           'citizenName', 'collectionAreaName', 'completionNotes',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidDemoCollectorTask(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(taskId) &&
+                         isValidDemoCollectorTask(incoming(), userId) &&
+                         existing().status != 'completed' &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'status', 'completionNotes', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      match /demo_zonal_cases/{caseId} {
+        allow get: if isOwner(userId) && isValidId(caseId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(caseId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'complaintNumber', 'status', 'priority',
+                           'wasteCategory', 'address', 'citizenName', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'complaintNumber', 'status', 'priority',
+                           'wasteCategory', 'address', 'citizenName',
+                           'collectionAreaId', 'collectionAreaName', 'assignedUnitName',
+                           'disputeReason', 'officerNotes', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidDemoZonalCase(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(caseId) &&
+                         isValidDemoZonalCase(incoming(), userId) &&
+                         existing().status != 'closed' &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           (incoming().diff(existing()).affectedKeys().hasOnly([
+                             'status', 'collectionAreaId', 'collectionAreaName', 'assignedUnitName', 'updatedAt'
+                           ])) ||
+                           (incoming().diff(existing()).affectedKeys().hasOnly([
+                             'status', 'officerNotes', 'updatedAt'
+                           ]))
+                         );
+        allow delete: if isOwner(userId) && isValidId(caseId);
+      }
+
+      match /demo_zonal_units/{unitId} {
+        allow get: if isOwner(userId) && isValidId(unitId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(unitId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'unitCode', 'unitName', 'driverName',
+                           'dutyStatus', 'vehicleReg', 'activeTaskCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'unitCode', 'unitName', 'driverName',
+                           'dutyStatus', 'vehicleReg', 'activeTaskCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidDemoZonalUnit(incoming(), userId);
+        allow update: if isOwner(userId) &&
+                         isValidId(unitId) &&
+                         isValidDemoZonalUnit(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'dutyStatus', 'activeTaskCount', 'updatedAt'
+                         ]);
+        allow delete: if isOwner(userId) && isValidId(unitId);
+      }
+    }
+  }
+}
