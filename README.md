@@ -24,7 +24,7 @@ This repository contains the application. Backend services are maintained separa
 
 ## Android APK
 
-An Android APK is intended to be distributed through this repository's [Releases](https://github.com/charan7169/namma_nagara/releases) page. The APK has not yet been published there. Once available, download the APK, allow installation from the relevant trusted source if prompted, and install it on an Android device.
+Download the Android APK from the [Namma Nagara V4 release](https://github.com/charan7169/namma_nagara/releases/tag/V4). This is a prototype build; live features depend on the backend configuration.
 
 ## Project status
 
